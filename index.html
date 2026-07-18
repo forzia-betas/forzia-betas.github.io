@@ -1,0 +1,440 @@
+<html lang="en" dir="ltr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORZIA — Beta Archives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --bg-panel: #10151c;
+    --bg-panel-2: #161c25;
+    --border: #232b36;
+    --border-soft: #1a2029;
+    --text: #dbe4ee;
+    --text-dim: #6b7684;
+    --text-dimmer: #4a525f;
+    --win: #3b8eea;
+    --win-dim: #1e3a5c;
+    --lin: #35d488;
+    --lin-dim: #1c3c30;
+    --amber: #f2a93b;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 900px 500px at 20% -10%, rgba(59,142,234,0.08), transparent),
+      radial-gradient(ellipse 900px 500px at 85% 10%, rgba(53,212,136,0.07), transparent);
+    background-attachment: fixed;
+  }
+
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index: 1;
+  }
+
+  .wrap{ position:relative; z-index:2; max-width: 980px; margin:0 auto; padding: 48px 20px 80px; }
+
+  header.post{
+    font-size: 12px;
+    color: var(--text-dimmer);
+    border: 1px solid var(--border-soft);
+    background: var(--bg-panel);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 34px;
+    display:flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  header.post span.ok{ color: var(--lin); }
+
+  .brand{ text-align:center; margin-bottom: 50px; }
+  .brand .mark{
+    font-family: var(--font-display);
+    font-weight:700;
+    font-size: clamp(40px, 8vw, 68px);
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--win), var(--lin));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+  }
+  .brand .sub{
+    margin-top: 14px;
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .brand .sub b{ color: var(--text); font-weight: 700; }
+
+  .bootbox{
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .bootbox .titlebar{
+    font-size: 11px;
+    color: var(--text-dimmer);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    display:flex; justify-content: space-between;
+    background: var(--bg-panel-2);
+  }
+
+  .menu{ padding: 22px 16px; outline: none; }
+  .menu-hint{
+    font-size: 12px;
+    color: var(--text-dimmer);
+    text-align:center;
+    margin-bottom: 18px;
+  }
+  .menu-hint kbd{
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding: 1px 6px;
+    color: var(--text-dim);
+    background: var(--bg-panel-2);
+  }
+
+  .entry{
+    display:flex; align-items:center; gap: 14px;
+    padding: 16px 18px; margin: 8px 6px;
+    border-radius: 8px; border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .entry:hover{ background: var(--bg-panel-2); }
+  .entry .caret{
+    width: 16px; color: transparent; font-weight:700;
+  }
+  .entry.active .caret{ color: inherit; animation: blink 1s steps(1) infinite; }
+  .entry.active{ background: var(--bg-panel-2); }
+  @keyframes blink{ 50%{ opacity: 0; } }
+
+  .entry .icon{
+    width: 38px; height: 38px; border-radius: 8px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size: 16px; flex-shrink:0;
+  }
+  .entry[data-os="win"] .icon{ background: var(--win-dim); color: var(--win); }
+  .entry[data-os="lin"] .icon{ background: var(--lin-dim); color: var(--lin); }
+
+  .entry .info{ flex:1; }
+  .entry .info .name{ font-family: var(--font-display); font-weight:700; font-size: 17px; }
+  .entry[data-os="win"] .info .name{ color: var(--win); }
+  .entry[data-os="lin"] .info .name{ color: var(--lin); }
+  .entry .info .desc{ font-size: 12px; color: var(--text-dim); margin-top:2px; }
+
+  .entry .count{
+    font-size: 12px; color: var(--text-dimmer);
+    border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .menu-footer{
+    font-size: 11px; color: var(--text-dimmer);
+    text-align:center; padding: 4px 16px 20px;
+  }
+
+  .panel{
+    display:none; margin-top: 26px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .panel.show{ display:block; animation: reveal .35s ease; }
+  @keyframes reveal{ from{ opacity:0; transform: translateY(-6px);} to{ opacity:1; transform:none; } }
+
+  .panel .phead{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-panel-2);
+  }
+  .panel .phead h2{ font-family: var(--font-display); font-size: 19px; font-weight:700; }
+  .panel[data-os="win"] .phead h2{ color: var(--win); }
+  .panel[data-os="lin"] .phead h2{ color: var(--lin); }
+  .panel .phead .close{
+    font-size: 12px; color: var(--text-dim);
+    cursor:pointer; border:1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+    background: transparent;
+  }
+  .panel .phead .close:hover{ color: var(--text); border-color: var(--text-dim); }
+
+  .build{
+    display:flex; align-items:center; gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    flex-wrap: wrap;
+  }
+  .build:last-child{ border-bottom:none; }
+  .build .num{ font-size: 12px; color: var(--text-dimmer); width: 30px; flex-shrink:0; }
+  .build .meta{ flex:1; min-width: 180px; }
+  .build .meta .title{ font-family: var(--font-display); font-weight:700; font-size:15px; }
+  .build .meta .line{
+    font-size: 12px; color: var(--text-dim); margin-top:4px;
+    display:flex; gap: 10px; flex-wrap:wrap; align-items:center;
+  }
+  .build .badge{
+    font-size: 10px; padding: 2px 8px; border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .panel[data-os="win"] .badge{ color: var(--win); border-color: var(--win-dim); }
+  .panel[data-os="lin"] .badge{ color: var(--lin); border-color: var(--lin-dim); }
+
+  .build .actions{ display:flex; gap: 8px; flex-shrink:0; }
+  .build a.btn{
+    font-size: 12px; font-weight:600;
+    text-decoration:none;
+    padding: 8px 14px; border-radius: 6px;
+    white-space:nowrap;
+    border: 1px solid var(--border);
+  }
+  .build a.btn.video{ color: var(--bg); border-color: transparent; }
+  .panel[data-os="win"] .build a.btn.video{ background: var(--win); }
+  .panel[data-os="lin"] .build a.btn.video{ background: var(--lin); }
+  .build a.btn.download{ color: var(--text); background: transparent; }
+  .panel[data-os="win"] .build a.btn.download:hover{ border-color: var(--win); color: var(--win); }
+  .panel[data-os="lin"] .build a.btn.download:hover{ border-color: var(--lin); color: var(--lin); }
+  .build a.btn:hover{ filter: brightness(1.1); }
+
+  .note{
+    font-size: 11px; color: var(--text-dimmer);
+    text-align:center; margin-top: 40px; line-height:1.9;
+  }
+
+  @media (max-width: 600px){
+    .entry{ padding: 13px; gap: 10px; }
+    .entry .info .name{ font-size: 15px; }
+    .build .actions{ width: 100%; }
+    .build a.btn{ flex:1; text-align:center; }
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
+
+  :focus-visible{ outline: 2px solid var(--amber); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="post">
+    <span>FORZIA-ARCHIVE BOOT MANAGER v1.0</span>
+    <span><span class="ok">●</span> STATUS: READY — press ↑ ↓ then ENTER</span>
+  </header>
+
+  <div class="brand">
+    <div class="mark">FORZIA</div>
+    <div class="sub">Beta build archive — <b>Windows</b> and <b>Linux</b>, straight out of a real boot menu</div>
+  </div>
+
+  <div class="bootbox">
+    <div class="titlebar">
+      <span>Choose an Operating System to Archive</span>
+      <span id="clock">11:47:21</span>
+    </div>
+
+    <div class="menu" id="menu" tabindex="0">
+      <div class="menu-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to select, <kbd>Enter</kbd> to open — or click directly</div>
+
+      <div class="entry" data-os="win" data-index="0">
+        <span class="caret">›</span>
+        <div class="icon">⊞</div>
+        <div class="info">
+          <div class="name">Windows Beta Archives</div>
+          <div class="desc">Insider builds, Milestones and RCs from 2000 to 11</div>
+        </div>
+        <div class="count">1 build</div>
+      </div>
+
+      <div class="entry active" data-os="lin" data-index="1">
+        <span class="caret">›</span>
+        <div class="icon">🐧</div>
+        <div class="info">
+          <div class="name">Linux Betas Archives</div>
+          <div class="desc">Rawhide, Tumbleweed, daily builds and testing repos</div>
+        </div>
+        <div class="count">0 builds</div>
+      </div>
+    </div>
+
+    <div class="menu-footer">Seconds until auto-boot: disabled — manual selection only</div>
+  </div>
+
+  <!-- WINDOWS PANEL -->
+  <div class="panel" data-os="win" id="panel-win">
+    <div class="phead">
+      <h2>⊞ Windows Beta Archives</h2>
+      <button class="close" onclick="closePanel('win')">Close ✕</button>
+    </div>
+    <div id="list-win">
+      <div class="build">
+        <div class="num">01</div>
+        <div class="meta">
+          <div class="title">Windows 7 Build 7000 - the first view for windows 7
+</div>
+          <div class="line">
+            <span class="badge">2008</span>
+            <span>Build 7000</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn video" target="_blank" rel="noopener" href="https://youtu.be/Ps2BnH5j61k">Video ↗</a>
+          <a class="btn download" href="https://archive.org/details/6.1.7000.0.winmain-win-7beta.-081212-1400-amd-64chk-client-unstaged-retail-en-us-gb-1-cxchk-en-dvd" download="">Download ⬇</a>
+        </div>
+      </div>
+    
+      
+    
+      
+    
+      
+    
+      
+    
+      
+    </div>
+  </div>
+
+  <!-- LINUX PANEL -->
+  <div class="panel show" data-os="lin" id="panel-lin">
+    <div class="phead">
+      <h2>🐧 Linux Betas Archives</h2>
+      <button class="close" onclick="closePanel('lin')">Close ✕</button>
+    </div>
+    <div id="list-lin">
+      <div class="build">
+        <div class="num">01</div>
+        <div class="meta">
+          <div class="title">No Linux beta version right now</div>
+          <div class="line">
+            <span class="badge">B0000</span>
+            <span>check later...</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn video" target="_blank" rel="noopener" href="https://www.youtube.com/@Forzia-betas">Video ↗</a>
+          <a class="btn download" href="#" download="">Download ⬇</a>
+        </div>
+      </div>
+    
+      
+    
+      
+    
+      
+    
+      
+    
+      
+    </div>
+  </div>
+
+  <div class="note">
+    Entries below are placeholders — swap in the channel's real videos and download links.<br>
+    "Video" opens a YouTube search on the FORZIA channel · "Download" is a placeholder link, point it at the real file/torrent/drive link.
+  </div>
+
+</div>
+
+<script>
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toLocaleTimeString('en-GB');
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---- EDIT THESE with real FORZIA video + download links ----
+  const YT_SEARCH = "https://www.youtube.com/@FORZIA/search?query=";
+
+  const data = {
+    win: [
+      { title: "Windows 2000 — Beta 3", tag: "Legacy", info: "Build 2031 · 86Box install test", download: "#" },
+      { title: "Windows XP — RC1", tag: "Legacy", info: "Build 2505 · dual-boot experiment", download: "#" },
+      { title: "Windows Vista — Beta 2", tag: "Legacy", info: "Build 5384 · driver survival test", download: "#" },
+      { title: "Windows 8 — Developer Preview", tag: "Milestone", info: "Build 8102 · Metro UI first look", download: "#" },
+      { title: "Windows 10 — Insider Preview", tag: "Insider", info: "Fast ring · early build", download: "#" },
+      { title: "Windows 11 — Insider Dev Channel", tag: "Insider", info: "Latest build on the channel", download: "#" },
+    ],
+    lin: [
+      { title: "Ubuntu — Daily Build", tag: "Daily", info: "Ahead of the LTS release", download: "#" },
+      { title: "Fedora — Rawhide", tag: "Rolling", info: "Bleeding-edge kernel test", download: "#" },
+      { title: "Arch Linux — Testing Repo", tag: "Testing", info: "core-testing / extra-testing", download: "#" },
+      { title: "openSUSE — Tumbleweed Snapshot", tag: "Rolling", info: "Latest snapshot", download: "#" },
+      { title: "Debian — Testing (Trixie)", tag: "Testing", info: "Ahead of the freeze", download: "#" },
+      { title: "Fedora — Beta", tag: "Beta", info: "Pre-release before GA", download: "#" },
+    ]
+  };
+
+  function render(os){
+    const container = document.getElementById('list-' + os);
+    container.innerHTML = data[os].map((b, i) => `
+      <div class="build">
+        <div class="num">${String(i+1).padStart(2,'0')}</div>
+        <div class="meta">
+          <div class="title">${b.title}</div>
+          <div class="line">
+            <span class="badge">${b.tag}</span>
+            <span>${b.info}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn video" target="_blank" rel="noopener" href="${YT_SEARCH + encodeURIComponent(b.title)}">Video ↗</a>
+          <a class="btn download" href="${b.download}" download>Download ⬇</a>
+        </div>
+      </div>
+    `).join('');
+  }
+  render('win'); render('lin');
+
+  const menu = document.getElementById('menu');
+  const entries = Array.from(document.querySelectorAll('.entry'));
+  let selected = 0;
+
+  function setSelected(i){
+    selected = (i + entries.length) % entries.length;
+    entries.forEach((e, idx) => e.classList.toggle('active', idx === selected));
+  }
+
+  function openPanel(os){
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+    const panel = document.getElementById('panel-' + os);
+    panel.classList.add('show');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closePanel(os){
+    document.getElementById('panel-' + os).classList.remove('show');
+  }
+
+  entries.forEach((entry, idx) => {
+    entry.addEventListener('click', () => {
+      setSelected(idx);
+      openPanel(entry.dataset.os);
+    });
+  });
+
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); setSelected(selected + 1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); setSelected(selected - 1); }
+    else if (e.key === 'Enter'){ e.preventDefault(); openPanel(entries[selected].dataset.os); }
+  });
+</script>
+
+
+</body></html>
